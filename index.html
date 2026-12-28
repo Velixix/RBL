@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GeoPrecip: Prediksi Reaksi Metatesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+<!-- 1. Pengenalan aplikasi dan alur penggunaan -->
+<section class="hero" aria-labelledby="h-hero">
+<div>
+<p class="brand in">GeoPrecip</p>
+<h1 id="h-hero" class="in" style="animation-delay:.1s">Tebak reaksinya sebelum menuang larutannya</h1>
+<p class="sub in" style="animation-delay:.25s">Alat prediksi reaksi metatesis dari aturan kelarutan, lalu diuji.</p>
+<div class="cta in" style="animation-delay:.4s"><a class="pri" href="#predictor">Coba prediktor</a><a href="#rencana">Lihat rencana uji</a></div>
+</div>
+<div class="hv"><svg viewBox="0 0 320 300" role="img" aria-label="Animasi dua larutan dituang ke gelas kimia hingga terbentuk endapan kalsit">
+<defs><clipPath id="hc"><path d="M95 120V262Q95 280 112 280H208Q225 280 225 262V120Z"/></clipPath></defs>
+<g clip-path="url(#hc)"><rect x="95" y="172" width="130" height="112" fill="var(--glass)" opacity=".8"/><g id="hp"></g></g>
+<path d="M88 112H95V262Q95 280 112 280H208Q225 280 225 262V112H232" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="128" y="22" text-anchor="middle">CaCl₂</text><text x="192" y="22" text-anchor="middle">Na₂CO₃</text>
+<g fill="#7fb8e6"><circle class="dr" cx="128" cy="40" r="6"/><circle class="dr" cx="128" cy="40" r="6" style="animation-delay:.5s"/><circle class="dr" cx="128" cy="40" r="6" style="animation-delay:1s"/></g>
+<g fill="#e8c35a"><circle class="dr" cx="192" cy="40" r="6" style="animation-delay:.25s"/><circle class="dr" cx="192" cy="40" r="6" style="animation-delay:.75s"/><circle class="dr" cx="192" cy="40" r="6" style="animation-delay:1.25s"/></g>
+<g class="lb"><rect x="84" y="296" width="0" height="0"/><text x="160" y="298" text-anchor="middle">CaCO₃ mengendap sebagai kalsit</text></g>
+</svg></div>
+</section>
+<ol class="steps">
+<li><b>Prediksi</b><span>Pilih dua larutan dan lihat produk, persamaan reaksi, dan alasannya.</span></li>
+<li><b>Uji</b><span>Ikuti rencana uji 20 pasangan larutan di laboratorium.</span></li>
+<li><b>Bandingkan</b><span>Catat hasil percobaan dan lihat seberapa akurat prediksinya.</span></li>
+</ol>
+
+
+<!-- 2. Navigasi antar fitur -->
+<nav class="nav" aria-label="Bagian halaman"><a href="#predictor">Prediktor</a><a href="#matriks">Matriks kelarutan</a><a href="#kuis">Mode belajar</a><a href="#rencana">Rencana uji</a><a href="#kesimpulan">Kesimpulan</a><a href="#kalkulator">Kalkulator larutan</a></nav>
+<!-- 3. Input campuran dan tampilan hasil prediksi -->
+<div class="grid" id="predictor">
+<section class="card" aria-labelledby="h-in">
+<h2 id="h-in">Larutan yang dicampur</h2>
+<label for="sa"><span class="dot" id="da"></span>Larutan A</label><select id="sa"></select>
+<label for="sb"><span class="dot" id="db"></span>Larutan B</label><select id="sb"></select>
+<label>Tingkat prediksi</label>
+<div class="seg" role="radiogroup">
+<label><input type="radio" name="lv" value="1" checked><span>Level 1<br>Aturan kelarutan</span></label>
+<label><input type="radio" name="lv" value="2"><span>Level 2<br>Q dibanding Ksp</span></label>
+</div>
+<div class="conc" id="conc">
+<div><label for="ma">Konsentrasi A (M)</label><input type="number" id="ma" value="0.1" min="0.000001" step="any"></div>
+<div><label for="mb">Konsentrasi B (M)</label><input type="number" id="mb" value="0.1" min="0.000001" step="any"></div>
+</div>
+<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="kun"> Tambahkan indikator kunyit</label>
+<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="blk"> Latar hitam seperti saat pengamatan</label>
+<button class="go" id="go">Campurkan</button>
+<h2 style="margin-top:20px">Skenario geosains</h2>
+<div class="chips" id="chips"></div>
+</section>
+
+<section class="card" aria-labelledby="h-out">
+<h2 id="h-out">Hasil campuran</h2>
+<div class="stage">
+<div class="row" style="align-self:flex-start;margin:0 0 6px"><button id="insp" class="chip" aria-pressed="false">Mode inspeksi: mati</button><button id="zoom" class="chip" hidden style="display:none" aria-pressed="false">Zoom ke dalam larutan</button></div>
+<svg id="bk" viewBox="0 0 360 250" role="img" aria-label="Gelas kimia berisi hasil campuran">
+<defs><clipPath id="cp"><path d="M40 30V205Q40 225 60 225H160Q180 225 180 205V30Z"/></clipPath></defs>
+<g clip-path="url(#cp)"><rect id="liq" x="40" y="80" width="140" height="150" fill="var(--glass)" opacity=".8"/><g id="sed"></g><g id="bub"></g></g>
+<g id="lead"></g><path id="gl" d="M32 22H40V205Q40 225 60 225H160Q180 225 180 205V22H188" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<div class="verdict" id="verdict" aria-live="polite"></div>
+<div class="geo" id="inf" hidden style="width:100%"></div>
+<div id="cam"><canvas id="cv" role="img" aria-label="Tampilan 3D ion di dalam larutan. Seret untuk memutar kamera."></canvas><div class="camc"><label for="elev">Sudut kamera</label><input type="range" id="elev" min="0" max="80" value="50"><span>seret gambar ke samping untuk memutar</span></div></div>
+</div>
+</section>
+</div>
+
+<!-- 4. Persamaan reaksi dan penjelasan kimia -->
+<section class="card full" aria-labelledby="h-eq">
+<h2 id="h-eq">Persamaan reaksi</h2>
+<div class="eqlabel">Persamaan molekul</div><div class="eq" id="eqm"></div>
+<div id="netw"><div class="eqlabel">Persamaan ionik bersih</div><div class="eq" id="eqn"></div></div>
+<h2 style="margin-top:16px">Mengapa hasilnya begitu</h2>
+<ul class="why" id="why"></ul>
+<div id="extra"></div>
+</section>
+
+<!-- 5. Catatan validasi percobaan -->
+<section class="card full" aria-labelledby="h-val">
+<h2 id="h-val">Uji dengan percobaan nyata</h2>
+<div id="ask"><span style="color:var(--mute)">Campurkan dua larutan dulu, lalu catat apakah hasil percobaanmu sama dengan prediksi.</span></div>
+<p id="score" style="font-weight:600;margin:12px 0 0"></p>
+<div class="tw"><table id="logt"></table></div>
+<div class="row"><button id="reset">Hapus catatan</button><button id="cplog">Salin catatan (CSV)</button><button id="cptab">Salin tabel untuk laporan</button></div>
+</section>
+
+<!-- 6. Matriks kelarutan -->
+<section class="card full" id="matriks" aria-labelledby="h-mx">
+<h2 id="h-mx">Matriks kelarutan</h2>
+<p style="margin:0;color:var(--mute)">Setiap sel adalah gabungan satu kation (baris) dan satu anion (kolom). Klik sel untuk melihat penjelasan, nilai Ksp contoh, dan mineralnya di alam.</p>
+<div class="tw"><div class="mx" id="mx"></div></div>
+<div class="geo" id="mxd">Pilih salah satu sel untuk melihat detailnya.</div>
+</section>
+<!-- 7. Mode belajar -->
+<section class="card full" id="kuis" aria-labelledby="h-q">
+<h2 id="h-q">Mode belajar: tebak reaksinya</h2>
+<div id="qa"></div>
+<p id="qs" style="font-weight:600;margin:12px 0 0"></p>
+</section>
+<!-- 8. Rencana eksperimen -->
+<section class="card full" id="rencana" aria-labelledby="h-rp">
+<h2 id="h-rp">Rencana uji eksperimen</h2>
+<p style="margin:0;color:var(--mute)">Daftar pasangan larutan yang siap diuji, lengkap dengan prediksinya. Tandai hasil percobaan, dan skor akurasi di atas ikut terhitung. Pilih Buka untuk melihat penjelasan lengkapnya di prediktor.</p>
+<label for="pm">Sumber daftar uji</label><select id="pm"><option value="dok">20 pasangan dari dokumen proyek</option><option value="auto">Dipilih otomatis dari semua senyawa</option></select>
+<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="safe" checked> Sembunyikan bahan Ba, Ag, dan Cu (hanya untuk pilihan otomatis)</label>
+<div class="tw"><table id="plan"></table></div>
+<div class="row"><button id="cpplan">Salin rencana uji</button></div>
+</section>
+<!-- 9. Kesimpulan dan batas model -->
+<section class="card full" id="kesimpulan" aria-labelledby="h-ks">
+<h2 id="h-ks">Kesimpulan dan batas model</h2>
+<p id="sumt" style="margin:0"></p>
+<div id="badl"></div>
+<label for="bm">Batas model yang ditemukan (tulis dengan kata-katamu sendiri)</label>
+<textarea id="bm" rows="3" placeholder="Contoh: model kurang tepat untuk garam sedikit larut pada konsentrasi rendah."></textarea>
+<div class="row"><button id="cpsum">Salin ringkasan untuk laporan</button></div>
+</section>
+<!-- 10. Kalkulator larutan -->
+<section class="card full" id="kalkulator" aria-labelledby="h-kl">
+<h2 id="h-kl">Kalkulator pembuatan larutan</h2>
+<p style="margin:0;color:var(--mute)">Hitung massa bahan yang ditimbang untuk membuat larutan dengan konsentrasi dan volume tertentu.</p>
+<div class="conc on" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+<div><label for="kc">Bahan</label><select id="kc"></select></div>
+<div id="kfw"><label for="kf">Bentuk bahan</label><select id="kf"></select></div>
+<div><label for="km">Konsentrasi (M)</label><input type="number" id="km" value="0.1" min="0" step="any"></div>
+<div><label for="kv">Volume akhir (mL)</label><input type="number" id="kv" value="100" min="1" step="any"></div>
+</div>
+<div class="geo" id="kr" aria-live="polite"></div>
+</section>
+<p class="foot">Prototipe untuk tugas RBL Kimia Dasar 1. Aturan kelarutan sengaja disederhanakan. Nilai Ksp adalah contoh pada 25 °C dan berbeda antar buku, jadi ganti dengan sumber yang dipakai kelompokmu. Level 2 mengasumsikan dua larutan bervolume sama. Bahan seperti senyawa barium, perak, dan tembaga perlu arahan laboran sebelum dipakai di percobaan.</p>
+</div>
+
+<!-- 11. Logika interaksi halaman -->
+<script src="script.js"></script>
+</body>
+</html>
